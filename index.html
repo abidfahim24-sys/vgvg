@@ -1,0 +1,699 @@
+<!-- ... existing code ... -->
+      <!-- Wallet & Audio -->
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <!-- Live Cloud Sync Status Pill -->
+        <div id="syncStatusPill" class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/35 text-[11px] font-bold text-cyan-300 flex items-center gap-1.5">
+          <span>&#9729;</span>
+          <span id="syncStatusText">Connecting...</span>
+        </div>
+        <button onclick="openSaveManagerModal()" class="btn-cyber px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/45 text-indigo-200 text-xs font-bold">
+          &#9729; Backup / Sync
+        </button>
+        <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/40 neon-glow-gold">
+          <span class="text-amber-300 text-base">&#129689;</span>
+          <div class="leading-tight">
+            <div class="text-[10px] uppercase tracking-wider text-amber-200/80 font-semibold">Tokens</div>
+            <div id="hudTokens" class="font-cyber font-black text-amber-300 text-sm sm:text-base">0</div>
+          </div>
+        </div>
+        <button id="muteBtn" onclick="toggleMute()" class="hidden lg:inline-flex btn-cyber px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-cyan-400 text-xs font-bold text-cyan-300">
+          &#128266; SFX: ON
+        </button>
+      </div>
+    </header>
+<!-- ... existing code ... -->
+    <section id="view-arena" class="space-y-4">
+      <!-- LOBBY VIEW -->
+      <div id="arenaLobby" class="space-y-4">
+        <!-- AUTO-RESUME MARATHON BANNER (Shown when an unfinished Marathon exists) -->
+        <div id="resumeMarathonBanner" class="hidden cyber-card rounded-2xl p-4 sm:p-5 border-amber-400/60 neon-glow-gold flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="space-y-1 text-center sm:text-left">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-400/20 border border-amber-300/50 text-amber-200 font-cyber text-[10px] font-bold">
+              &#9889; UNFINISHED MARATHON SAVED IN CLOUD
+            </div>
+            <h3 id="resumeBannerTitle" class="font-cyber font-black text-lg sm:text-xl text-white">
+              RESUME MARATHON (Q#1 / 187)
+            </h3>
+            <p id="resumeBannerSub" class="text-xs text-slate-300">
+              Your shuffled 187-question deck, score, and streak are safely preserved.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+            <button onclick="resumeSavedMarathon()" class="btn-cyber px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-cyber font-black text-xs sm:text-sm shadow-lg">
+              &#9889; RESUME NOW &rarr;
+            </button>
+            <button onclick="discardSavedMarathon()" class="btn-cyber px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-400/50 text-slate-300 hover:text-rose-200 text-xs font-bold">
+              Discard Run
+            </button>
+          </div>
+        </div>
+
+        <div class="cyber-card rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+<!-- ... existing code ... -->
+        <!-- 4 GAME MODE CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Full Marathon with Custom Start Q# -->
+          <div class="cyber-card rounded-2xl p-5 text-left border-cyan-400/45 hover:border-cyan-300 hover:neon-glow-cyan flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-2xl">&#128293;</span>
+                <span id="marathonTotalBadge" class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 font-cyber text-[10px] font-bold">187 MARKS</span>
+              </div>
+              <h3 class="font-cyber font-bold text-lg text-white">Full Marathon</h3>
+              <p class="text-xs text-slate-400 mt-1">All 187 unique problems. Pick any starting question # (e.g. 66) to jump right in!</p>
+
+              <!-- Start From Question # Selector -->
+              <div class="mt-3 p-2.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-bold text-cyan-300">
+                  <span>Start From Q#</span>
+                  <span class="text-slate-400 font-normal">1 – 187</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="adjustStartQ(-1)" class="btn-cyber w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm">-</button>
+                  <input id="marathonStartInput" type="number" min="1" max="187" value="1" oninput="syncStartQLabel()" class="w-full h-8 rounded-lg bg-slate-900 border border-cyan-500/40 text-center font-cyber font-bold text-sm text-cyan-200 focus:outline-none focus:border-cyan-300" />
+                  <button type="button" onclick="adjustStartQ(1)" class="btn-cyber w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm">+</button>
+                </div>
+                <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none pt-0.5">
+                  <input id="keepDeckToggle" type="checkbox" checked class="accent-cyan-400 rounded" />
+                  <span>Keep current shuffled deck</span>
+                </label>
+              </div>
+            </div>
+            <button onclick="startMarathonFromInput()" id="startMarathonBtn" class="btn-cyber w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-cyber font-black text-xs flex items-center justify-between shadow-lg">
+              <span>START FROM Q#1</span> <span>&rarr;</span>
+            </button>
+          </div>
+
+          <!-- Quick Skirmish -->
+<!-- ... existing code ... -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-slate-400">Rank:</span>
+              <span id="comboRankBadge" class="px-2.5 py-0.5 rounded-md font-cyber font-black text-xs bg-slate-800 text-slate-300 border border-slate-600">C</span>
+              <span id="comboStreakText" class="text-xs font-cyber text-amber-300">0x</span>
+            </div>
+            <button onclick="saveAndExitToLobby()" class="btn-cyber px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/50 text-amber-200 text-xs font-bold">
+              &#128190; Save &amp; Exit
+            </button>
+            <button onclick="finishRun()" class="btn-cyber px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold">
+              End Run &amp; Summary
+            </button>
+          </div>
+        </div>
+<!-- ... existing code ... -->
+    <!-- ========================================================= -->
+    <!-- TAB 2: TOKEN ARMORY & SHOP                                -->
+    <!-- ========================================================= -->
+    <section id="view-armory" class="hidden space-y-5">
+      <!-- Locked Overlay during active exam -->
+      <div id="armoryLockOverlay" class="hidden cyber-card rounded-2xl p-10 text-center border-pink-500/60 neon-glow-pink space-y-4">
+        <div class="text-5xl">&#128274;</div>
+        <h2 class="font-cyber font-black text-2xl sm:text-3xl text-pink-400">LOCKED IN COMBAT</h2>
+        <p class="text-sm text-slate-300 max-w-md mx-auto">
+          The Token Armory is sealed while an exam battle is active. Click Save &amp; Exit or finish your run to upgrade your gear!
+        </p>
+        <button onclick="switchTab('arena')" class="btn-cyber px-6 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-cyber font-black text-xs sm:text-sm">
+          RETURN TO BATTLE
+        </button>
+      </div>
+
+      <div id="armoryContent" class="space-y-5">
+        <div class="cyber-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <h2 class="font-cyber font-black text-xl sm:text-2xl text-white">TOKEN ARMORY &amp; MECHA HANGAR</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Unlock weapons, anime-mecha avatars, companions, and arena FX with your exam tokens.</p>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 font-cyber font-bold text-amber-300 text-sm">
+            Wallet: <span id="armoryTokens">0</span> Tokens
+          </div>
+        </div>
+        <div id="armoryContainer" class="space-y-6"></div>
+      </div>
+    </section>
+<!-- ... existing code ... -->
+  <!-- CUSTOM MODAL (Replaces alert/confirm) -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="cyber-card rounded-2xl max-w-md w-full p-6 space-y-4 border-pink-500/50">
+      <h3 id="modalTitle" class="font-cyber font-bold text-lg text-white">Confirm Action</h3>
+      <p id="modalMsg" class="text-sm text-slate-300"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeModal()" class="btn-cyber px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Cancel</button>
+        <button id="modalConfirmBtn" class="btn-cyber px-4 py-2 rounded-xl bg-pink-600 text-white text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVE MANAGER / CLOUD BACKUP MODAL -->
+  <div id="saveManagerModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="cyber-card rounded-2xl max-w-xl w-full p-5 sm:p-6 space-y-5 border-cyan-400/50 my-8">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-cyber font-black text-lg text-cyan-300">&#9729; CLOUD SAVE &amp; BACKUP MANAGER</h3>
+          <p class="text-xs text-slate-400">Your progress auto-syncs to the cloud. You can also export/import save codes anytime.</p>
+        </div>
+        <button onclick="closeSaveManagerModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">&times;</button>
+      </div>
+
+      <!-- Quick Progress Recovery (Jump to Q#66 + Optional Token Credit) -->
+      <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/35 space-y-2.5">
+        <div class="font-cyber font-bold text-xs text-amber-300 uppercase tracking-wider">&#9889; Quick Progress Recovery</div>
+        <p class="text-xs text-slate-300">Already completed questions before cloud sync was added? Jump straight to your question # and optionally restore earned tokens.</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Start Marathon at Q#</label>
+            <input id="recoverQInput" type="number" min="1" max="187" value="66" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm font-cyber text-cyan-200" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Restore Tokens (optional)</label>
+            <input id="recoverTokenInput" type="number" min="0" max="500" value="0" class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm font-cyber text-amber-300" />
+          </div>
+        </div>
+        <button onclick="applyQuickRecovery()" class="btn-cyber w-full py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-cyber font-black text-xs">
+          APPLY RECOVERY &amp; LAUNCH FROM Q#
+        </button>
+      </div>
+
+      <!-- Save Code Copy & Paste -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-cyber font-bold text-xs text-cyan-300 uppercase">Save Code (Cross-Device Transfer)</span>
+          <button onclick="copySaveCode()" class="btn-cyber px-3 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 text-xs font-bold">
+            &#128203; 1-Click Copy Save Code
+          </button>
+        </div>
+        <textarea id="importSaveCodeInput" rows="2" placeholder="Paste a Save Code here to restore progress..." class="w-full p-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-xs text-slate-200 font-mono focus:outline-none focus:border-cyan-400"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="importSaveCode()" class="btn-cyber flex-1 py-2 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/50 text-indigo-200 font-bold text-xs">
+            &#128229; Import Save Code
+          </button>
+          <button onclick="downloadSaveJson()" class="btn-cyber px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs">
+            &#11015; Download JSON
+          </button>
+          <label class="btn-cyber px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs cursor-pointer">
+            &#11014; Upload JSON
+            <input type="file" accept=".json" onchange="uploadSaveJson(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+        <button onclick="closeSaveManagerModal(); openResetModal();" class="text-xs font-bold text-rose-400 hover:text-rose-300">
+          Reset All Data
+        </button>
+        <button onclick="closeSaveManagerModal()" class="btn-cyber px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+    /* =========================================================================
+       4. PERSISTENT STATE (CLOUD SYNC VIA FIRESTORE)
+       ========================================================================= */
+    const DEFAULT_STATE = {
+      tokens: 0,
+      lifetimeTokens: 0,
+      bestStreak: 0,
+      mastered: [],          // array of question IDs (1..187)
+      revengeDeck: [],       // array of missed question IDs
+      mistakeLog: {},        // { [id]: { id, count, lastWrongOption, lastMissedAt, resolved } }
+      savedMarathon: null,   // { queueIds, index, score, streak, maxStreak, hp, bossIndex, bossHp, bossMaxHp, missedIds }
+      lastMarathonDeck: [],  // preserves shuffled 187-question order if user wants to keep current deck
+      owned: ['w_starter', 'a_striker', 'c_none', 't_default'],
+      equipped: {
+        weapons: 'w_starter',
+        avatars: 'a_striker',
+        companions: 'c_none',
+        themes: 't_default'
+      },
+      muted: false
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let currentMistakeFilter = 'active';
+    let saveTimer = null;
+
+    function hydrateState(parsed) {
+      if (!parsed || typeof parsed !== 'object') return;
+      const merged = {
+        ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+        ...parsed,
+        equipped: { ...DEFAULT_STATE.equipped, ...(parsed.equipped || {}) },
+        mistakeLog: { ...(parsed.mistakeLog || {}) }
+      };
+      (merged.revengeDeck || []).forEach(id => {
+        if (!merged.mistakeLog[id]) {
+          merged.mistakeLog[id] = {
+            id,
+            count: 1,
+            lastWrongOption: '',
+            lastMissedAt: Date.now(),
+            resolved: false
+          };
+        }
+      });
+      state = merged;
+      updateMuteUI();
+      refreshGlobalHUD();
+      renderMistakeLog();
+      renderArmory();
+      renderMastery();
+    }
+
+    function setSyncStatus(text, isReady) {
+      const el = document.getElementById('syncStatusText');
+      const pill = document.getElementById('syncStatusPill');
+      if (!el || !pill) return;
+      el.textContent = text;
+      pill.className = isReady
+        ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/45 text-[11px] font-bold text-emerald-300 flex items-center gap-1.5'
+        : 'px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/35 text-[11px] font-bold text-cyan-300 flex items-center gap-1.5';
+    }
+
+    function saveState() {
+      // Debounce slightly so rapid clicks don't spam writes, while still saving almost instantly
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        if (window.CloudStorage && window.CloudStorage.saveProfile) {
+          window.CloudStorage.saveProfile(state, setSyncStatus);
+        }
+      }, 150);
+    }
+<!-- ... existing code ... -->
+    function startRun(mode, options = {}) {
+      let pool = [];
+      let startIndex = 0;
+
+      if (mode === 'marathon') {
+        const requestedQ = Math.max(1, Math.min(QUESTIONS.length, Number(options.startQuestion) || 1));
+        startIndex = requestedQ - 1;
+        const keepDeck = Boolean(options.keepDeck);
+
+        if (keepDeck && Array.isArray(state.lastMarathonDeck) && state.lastMarathonDeck.length === QUESTIONS.length) {
+          const qMap = new Map(QUESTIONS.map(q => [q.id, q]));
+          pool = state.lastMarathonDeck.map(id => qMap.get(id)).filter(Boolean);
+        }
+        if (pool.length !== QUESTIONS.length) {
+          pool = shuffleArray(QUESTIONS);
+          state.lastMarathonDeck = pool.map(q => q.id);
+        }
+      } else if (mode === 'skirmish') {
+        pool = shuffleArray(QUESTIONS).slice(0, 25);
+      } else if (mode === 'blitz') {
+        pool = shuffleArray(QUESTIONS).slice(0, 50);
+      } else if (mode === 'revenge') {
+        const missedSet = new Set(state.revengeDeck);
+        pool = shuffleArray(QUESTIONS.filter(q => missedSet.has(q.id)));
+        if (pool.length === 0) {
+          showToast('Your Revenge Deck is empty! You have no missed problems right now.');
+          return;
+        }
+      }
+
+      const remainingCount = pool.length - startIndex;
+      const bossMax = Math.min(25, Math.max(1, remainingCount));
+      activeRun = {
+        mode,
+        queue: pool,
+        index: startIndex,
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        hp: 100,
+        bossIndex: Math.floor(startIndex / 25) % BOSSES.length,
+        bossHp: bossMax,
+        bossMaxHp: bossMax,
+        answered: false,
+        missed: [],
+        currentShuffledOpts: []
+      };
+
+      if (mode === 'marathon') {
+        persistActiveMarathon();
+      }
+
+      document.getElementById('arenaLobby').classList.add('hidden');
+      document.getElementById('arenaSummary').classList.add('hidden');
+      document.getElementById('arenaBattle').classList.remove('hidden');
+
+      const modeNames = { marathon: `FULL MARATHON (${QUESTIONS.length})`, skirmish: 'QUICK SKIRMISH (25)', blitz: 'BLITZ RAID (50)', revenge: 'REVENGE MODE' };
+      document.getElementById('battleModeLabel').textContent = modeNames[mode];
+
+      renderBattleStageActors();
+      renderCurrentQuestion();
+      updateVaultLockState();
+      playSfx('rankup');
+    }
+
+    function persistActiveMarathon() {
+      if (!activeRun || activeRun.mode !== 'marathon') return;
+      const nextIdx = activeRun.answered ? activeRun.index + 1 : activeRun.index;
+      if (nextIdx >= activeRun.queue.length) {
+        state.savedMarathon = null;
+      } else {
+        state.savedMarathon = {
+          queueIds: activeRun.queue.map(q => q.id),
+          index: nextIdx,
+          score: activeRun.score,
+          streak: activeRun.streak,
+          maxStreak: activeRun.maxStreak,
+          hp: activeRun.hp,
+          bossIndex: activeRun.bossIndex,
+          bossHp: activeRun.bossHp,
+          bossMaxHp: activeRun.bossMaxHp,
+          missedIds: activeRun.missed.map(m => m.id)
+        };
+      }
+      saveState();
+    }
+
+    function resumeSavedMarathon() {
+      const saved = state.savedMarathon;
+      if (!saved || !Array.isArray(saved.queueIds) || saved.queueIds.length === 0) {
+        showToast('No saved marathon found.');
+        return;
+      }
+      const qMap = new Map(QUESTIONS.map(q => [q.id, q]));
+      const queue = saved.queueIds.map(id => qMap.get(id)).filter(Boolean);
+      if (queue.length === 0) return;
+
+      const safeIndex = Math.max(0, Math.min(queue.length - 1, Number(saved.index) || 0));
+      activeRun = {
+        mode: 'marathon',
+        queue,
+        index: safeIndex,
+        score: Number(saved.score) || 0,
+        streak: Number(saved.streak) || 0,
+        maxStreak: Number(saved.maxStreak) || 0,
+        hp: Number(saved.hp) || 100,
+        bossIndex: Number(saved.bossIndex) || 0,
+        bossHp: Number(saved.bossHp) || 25,
+        bossMaxHp: Number(saved.bossMaxHp) || 25,
+        answered: false,
+        missed: (saved.missedIds || []).map(id => qMap.get(id)).filter(Boolean),
+        currentShuffledOpts: []
+      };
+
+      document.getElementById('arenaLobby').classList.add('hidden');
+      document.getElementById('arenaSummary').classList.add('hidden');
+      document.getElementById('arenaBattle').classList.remove('hidden');
+      document.getElementById('battleModeLabel').textContent = `FULL MARATHON (${QUESTIONS.length})`;
+
+      renderBattleStageActors();
+      renderCurrentQuestion();
+      updateVaultLockState();
+      showToast(`Resumed Marathon at Q#${safeIndex + 1} / ${queue.length}!`);
+      playSfx('rankup');
+    }
+
+    function discardSavedMarathon() {
+      state.savedMarathon = null;
+      saveState();
+      refreshGlobalHUD();
+      showToast('Saved marathon discarded.');
+    }
+
+    function saveAndExitToLobby() {
+      if (activeRun && activeRun.mode === 'marathon') {
+        persistActiveMarathon();
+        showToast(`Marathon saved at Q#${(activeRun.answered ? activeRun.index + 1 : activeRun.index) + 1}!`);
+      } else {
+        saveState();
+        showToast('Progress saved to cloud!');
+      }
+      showLobby();
+    }
+
+    function adjustStartQ(delta) {
+      const inp = document.getElementById('marathonStartInput');
+      let val = (parseInt(inp.value, 10) || 1) + delta;
+      val = Math.max(1, Math.min(QUESTIONS.length, val));
+      inp.value = val;
+      syncStartQLabel();
+    }
+
+    function syncStartQLabel() {
+      const inp = document.getElementById('marathonStartInput');
+      let val = parseInt(inp.value, 10);
+      if (isNaN(val)) val = 1;
+      val = Math.max(1, Math.min(QUESTIONS.length, val));
+      const btn = document.getElementById('startMarathonBtn');
+      if (btn) {
+        btn.innerHTML = `<span>START FROM Q#${val}</span> <span>&rarr;</span>`;
+      }
+    }
+
+    function startMarathonFromInput() {
+      const inp = document.getElementById('marathonStartInput');
+      const keepDeck = document.getElementById('keepDeckToggle')?.checked;
+      let val = parseInt(inp.value, 10) || 1;
+      val = Math.max(1, Math.min(QUESTIONS.length, val));
+      inp.value = val;
+      startRun('marathon', { startQuestion: val, keepDeck });
+    }
+<!-- ... existing code ... -->
+      document.getElementById('nextBtn').textContent =
+        activeRun.index >= activeRun.queue.length - 1 ? 'VIEW BATTLE REPORT →' : 'NEXT BATTLE →';
+
+      if (activeRun.mode === 'marathon') {
+        persistActiveMarathon();
+      }
+      refreshGlobalHUD();
+    }
+<!-- ... existing code ... -->
+      } else {
+        missedSec.classList.add('hidden');
+      }
+
+      if (activeRun.mode === 'marathon') {
+        state.savedMarathon = null;
+        saveState();
+      }
+
+      activeRun = null;
+      updateVaultLockState();
+      refreshGlobalHUD();
+      playSfx('shop');
+    }
+<!-- ... existing code ... -->
+    function updateVaultLockState() {
+      const locked = Boolean(activeRun);
+      document.getElementById('vaultLockOverlay').classList.toggle('hidden', !locked);
+      document.getElementById('vaultContent').classList.toggle('hidden', locked);
+      document.getElementById('mistakesLockOverlay').classList.toggle('hidden', !locked);
+      document.getElementById('mistakesContent').classList.toggle('hidden', locked);
+      const armoryLock = document.getElementById('armoryLockOverlay');
+      const armoryCont = document.getElementById('armoryContent');
+      if (armoryLock && armoryCont) {
+        armoryLock.classList.toggle('hidden', !locked);
+        armoryCont.classList.toggle('hidden', locked);
+      }
+    }
+<!-- ... existing code ... -->
+    function refreshGlobalHUD() {
+      document.getElementById('hudTokens').textContent = state.tokens;
+      document.getElementById('revengeCountBadge').textContent = `${state.revengeDeck.length} MISSED`;
+      const activeMistakes = Object.values(state.mistakeLog || {}).filter(e => !e.resolved).length;
+      const navBadge = document.getElementById('navMistakeCount');
+      if (navBadge) navBadge.textContent = activeMistakes;
+
+      // Update Auto-Resume Marathon Banner
+      const resumeBanner = document.getElementById('resumeMarathonBanner');
+      if (resumeBanner) {
+        if (state.savedMarathon && Array.isArray(state.savedMarathon.queueIds) && state.savedMarathon.index < state.savedMarathon.queueIds.length) {
+          resumeBanner.classList.remove('hidden');
+          document.getElementById('resumeBannerTitle').textContent =
+            `RESUME MARATHON (Q#${state.savedMarathon.index + 1} / ${state.savedMarathon.queueIds.length})`;
+          document.getElementById('resumeBannerSub').textContent =
+            `Current Score: ${state.savedMarathon.score} • Streak: ${state.savedMarathon.streak}x • Your shuffled deck is preserved.`;
+        } else {
+          resumeBanner.classList.add('hidden');
+        }
+      }
+
+      const av = SHOP_ITEMS.find(i => i.id === state.equipped.avatars);
+<!-- ... existing code ... -->
+    function closeModal() {
+      document.getElementById('customModal').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       10B. SAVE MANAGER MODAL (COPY CODE, IMPORT, JSON EXPORT/UPLOAD, RECOVERY)
+       ========================================================================= */
+    function openSaveManagerModal() {
+      document.getElementById('importSaveCodeInput').value = '';
+      document.getElementById('saveManagerModal').classList.remove('hidden');
+    }
+
+    function closeSaveManagerModal() {
+      document.getElementById('saveManagerModal').classList.add('hidden');
+    }
+
+    function copySaveCode() {
+      try {
+        const jsonStr = JSON.stringify(state);
+        const code = btoa(unescape(encodeURIComponent(jsonStr)));
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Save Code copied! Paste it anywhere to back up your progress.');
+      } catch (e) {
+        showToast('Could not generate save code.');
+      }
+    }
+
+    function importSaveCode() {
+      const raw = document.getElementById('importSaveCodeInput').value.trim();
+      if (!raw) {
+        showToast('Paste a Save Code first.');
+        return;
+      }
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(raw)));
+        const parsed = JSON.parse(jsonStr);
+        hydrateState(parsed);
+        saveState();
+        closeSaveManagerModal();
+        showToast('Progress restored from Save Code!');
+      } catch (e) {
+        showToast('Invalid Save Code format.');
+      }
+    }
+
+    function downloadSaveJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'integration_arena_save.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Save JSON downloaded!');
+    }
+
+    function uploadSaveJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          hydrateState(parsed);
+          saveState();
+          closeSaveManagerModal();
+          showToast('Save JSON imported and synced to cloud!');
+        } catch (e) {
+          showToast('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function applyQuickRecovery() {
+      const qNum = Math.max(1, Math.min(QUESTIONS.length, parseInt(document.getElementById('recoverQInput').value, 10) || 66));
+      const bonusTokens = Math.max(0, Math.min(500, parseInt(document.getElementById('recoverTokenInput').value, 10) || 0));
+      if (bonusTokens > 0) {
+        state.tokens += bonusTokens;
+        state.lifetimeTokens += bonusTokens;
+      }
+      saveState();
+      refreshGlobalHUD();
+      closeSaveManagerModal();
+      document.getElementById('marathonStartInput').value = qNum;
+      syncStartQLabel();
+      switchTab('arena');
+      startRun('marathon', { startQuestion: qNum, keepDeck: true });
+      showToast(`Recovered! Starting Marathon at Q#${qNum}${bonusTokens ? ` (+${bonusTokens} Tokens)` : ''}.`);
+    }
+<!-- ... existing code ... -->
+    /* =========================================================================
+       12. BOOTSTRAP ON WINDOW LOAD
+       ========================================================================= */
+    window.addEventListener('resize', resizeCanvases);
+    window.onload = function () {
+      resizeCanvases();
+      initBgParticles();
+      animateCanvases();
+      updateMuteUI();
+      renderFormulaVault();
+      refreshGlobalHUD();
+      syncStartQLabel();
+      switchTab('arena');
+
+      if (window.CloudStorage && window.CloudStorage.init) {
+        window.CloudStorage.init(hydrateState, setSyncStatus);
+      }
+    };
+  </script>
+
+  <!-- Firebase Cloud Persistence Module -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    window.CloudStorage = {
+      async init(onLoaded, onStatus) {
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+            onStatus('Backup Ready', false);
+            return;
+          }
+          onStatus('Syncing...', false);
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          // RULE 3: Authenticate FIRST before any Firestore query
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          if (!currentUser) {
+            onStatus('Backup Ready', false);
+            return;
+          }
+
+          // RULE 1: Strict private user path
+          const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+          const snap = await getDoc(profileRef);
+          if (snap.exists()) {
+            onLoaded(snap.data());
+          }
+          onStatus('Cloud Saved', true);
+        } catch (err) {
+          console.error('Cloud init error:', err);
+          onStatus('Backup Ready', false);
+        }
+      },
+
+      async saveProfile(data, onStatus) {
+        if (!currentUser || !db) return;
+        try {
+          onStatus('Syncing...', false);
+          const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+          await setDoc(profileRef, data);
+          onStatus('Cloud Saved', true);
+        } catch (err) {
+          console.error('Cloud save error:', err);
+          onStatus('Sync Error', false);
+        }
+      }
+    };
+  </script>
+</body>
+</html>
